@@ -91,7 +91,7 @@ git push
 ### 4. 別管理のアプリを更新
 
 - **App Store アプリ**：App Store の「アップデート」画面から更新します。`masApps` はインストールするアプリの一覧であり、`flake.lock` でバージョンを固定しません。
-- **VS Code 拡張機能**：VS Code の拡張機能画面で更新し、必要に応じてプロファイルを再エクスポートして Git に保存します。
+- **VS Code 拡張機能**：VS Code の拡張機能画面で更新し、必要に応じて[プロファイルを再エクスポート](#保存)して Git に保存します。
 - **Python の仮想環境**：プロジェクトごとに、そのプロジェクトの方法でパッケージを更新します。
 - **Homebrew のパッケージ**：Nix 管理のパッケージとは別に Homebrew で更新します。この設定では `darwin-rebuild switch` 時の自動アップグレードは有効にしていません。
 
@@ -105,14 +105,32 @@ VS Code の GUI で設定や拡張機能を変更し、プロファイルとし�
 
 1. VS Code の左下の歯車から **Profiles** を開きます。
 2. 保存したいプロファイルの `…` メニューから **Export...** を選びます。
-3. 設定や拡張機能など、保存したい項目を選択し、ローカルの `.code-profile` ファイルに保存します。
-4. ファイルの内容を確認してから Git リポジトリに追加・コミットします。
+3. 設定や拡張機能など、保存したい項目を選択し、Download フォルダに `.code-profile` ファイルを保存します。例えば `default.code-profile` という名前にします。
+4. このリポジトリからコピー用スクリプトを実行し、プロファイルを [`vscode-profiles/`](./vscode-profiles/) にコピーします。
+
+```zsh
+cd ~/.config/nix-darwin
+./scripts/copy-vscode-profile.sh
+```
+
+スクリプトは `default.code-profile` をコピーします。VS Code から Download フォルダへ同じファイル名でエクスポートしてください。同名の保存先ファイルがすでにある場合は上書きされます。別の名前を使う場合は、スクリプト内の `profile_name` を変更します。
+
+内容を確認し、秘密情報が含まれていないことを確認してから Git に保存します。
+
+```zsh
+git add vscode-profiles/
+git diff --cached
+git commit -m "Update VS Code profile"
+git push
+```
+
+`git push` はリモートと上流ブランチが設定済みの場合に実行します。
 
 設定や MCP サーバーの項目などにトークン、パスワード、個人情報が含まれていないか、Git に追加する前に確認してください。
 
 ### 別の PC に復元
 
-1. `.code-profile` ファイルを Git リポジトリから取得します。
+1. Git リポジトリを取得し、`vscode-profiles/` 内の `.code-profile` ファイルを確認します。
 2. VS Code の **Profiles** を開き、**New Profile** のメニューから **Import Profile...** を選びます。
 3. ファイルを選択し、内容を確認してプロファイルを作成します。
 
