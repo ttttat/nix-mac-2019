@@ -28,11 +28,13 @@ sudo darwin-rebuild switch --flake "$HOME/.config/nix-darwin#mac-2019"
 
 ### パッケージの検索
 
-1. [NixOS Search](https://search.nixos.org/packages) を開き、Nixpkgs の `26.05` を選択します。
-2. パッケージ名や用途で検索し、属性名を確認します。例えば `hello` の属性名は `hello` です。
-3. `flake.nix` には `pkgs.hello` のように追加します。
+1. [NixOS Search](https://search.nixos.org/packages) を開きます。検索対象は **Packages** にします。
+2. Nixpkgs のバージョンで **26.05** を選び、検索欄にアプリ名や用途（例：`image editor`、`hello`）を入力します。
+3. 結果を選択し、詳細にある **Attribute**（Nix 属性名）を確認します。例えば `hello` の場合、`flake.nix` では `pkgs.hello` と指定します。
+4. 詳細ページの **Platforms** に `x86_64-darwin` が含まれることを確認します。この設定は Intel Mac 向けです。ライセンスが非フリー（unfree）の場合は、`nixpkgs.config.allowUnfree = true;` が必要です（現在の設定では有効です）。
+5. 確認した属性を [`flake.nix`](./flake.nix) の `environment.systemPackages` に追加し、[設定を適用](#パッケージの追加と適用)します。
 
-検索サイトの結果と `flake.lock` に記録されたリビジョンは一致しない場合があります。また、パッケージによっては Intel Mac に対応していません。現在の設定での属性やバージョンは、このディレクトリで次のように確認できます。
+検索サイトは選択した Nixpkgs リリースの情報を表示しますが、実際に使うリビジョンは `flake.lock` で固定されています。そのため、表示されるバージョンとローカルで使われるバージョンが異なる場合があります。ローカルでの属性やバージョンは、例えば次のように確認できます。
 
 ```zsh
 cd ~/.config/nix-darwin
@@ -60,14 +62,37 @@ git pull --ff-only
 
 ### 2. Nix の入力を更新して適用
 
+#### Copilot を使う場合
+
+このリポジトリを VS Code で開き、Copilot に「Nix を更新して」と依頼します。[Copilot の指示ファイル](./.github/copilot-instructions.md)に従い、次の流れで進みます。
+
+1. Copilot が作業状態を確認し、`nix flake update` で `flake.lock` を更新します。
+2. 更新前後の入力リビジョン、確認できるパッケージのバージョン変更、評価・ビルド結果と警告を確認します。パッケージ単位の変更を確認できなかった場合は、その旨が報告されます。
+3. システムに適用するか **Yes/No** で確認されます。**Yes** なら `darwin-rebuild switch` を実行し、結果を報告します。**No** なら適用せず、更新済みの `flake.lock` は作業ツリーに残ります。
+4. 適用が成功したら、必要に応じて次の手順で Git に保存します。Copilot は別途依頼されない限り、コミットや push を行いません。
+
+指示ファイルは定期実行を設定するものではありません。適用時には Homebrew や App Store アプリの確認・インストール処理も実行されます。入力に変更がなくても、設定の適用は別途実行できます。
+
+#### 手動で行う場合
+
+リポジトリのルートで入力を更新し、差分を確認してから評価・ビルドします。
+
 ```zsh
 nix flake update
+git diff -- flake.lock
+nix eval .#darwinConfigurations.mac-2019.system.drvPath
+nix build .#darwinConfigurations.mac-2019.system --no-link
+```
+
+評価・ビルドに失敗した場合はエラーを確認し、適用しないでください。内容に問題がなければ、システムに適用します。
+
+```zsh
 sudo darwin-rebuild switch --flake "$HOME/.config/nix-darwin#mac-2019"
 ```
 
 `nix flake update` は `flake.lock` の Nixpkgs、nix-darwin、nix-homebrew などを更新します。Nixpkgs は `flake.nix` に指定された 26.05 系の範囲で更新され、別のリリースには自動で切り替わりません。Intel Mac 向けのサポートは 26.05 が最後という警告にも注意してください。
 
-`flake.lock` が root 所有で更新できない場合は、所有者を自分に戻してから `nix flake update` を再実行します。
+手動で実行する際、`flake.lock` が root 所有で更新できない場合は、所有者を自分に戻してから `nix flake update` を再実行します。Copilot は所有者を自動変更せず、問題を報告します。
 
 ```zsh
 sudo chown "$(id -un):$(id -gn)" flake.lock
@@ -87,6 +112,8 @@ git push
 ```
 
 `flake.nix` や README、VS Code のプロファイルも意図して変更した場合は、必要なファイルを `git add` で追加します。コミット前に差分を確認し、秘密情報を含めないでください。`git push` はリモートと上流ブランチが設定済みの場合に実行します。
+
+変更がなければコミットは不要です。[Copilot の指示ファイル](./.github/copilot-instructions.md)も Git で共有する場合は、内容を確認して `git add .github/copilot-instructions.md` で追加してください。
 
 ### 4. 別管理のアプリを更新
 
