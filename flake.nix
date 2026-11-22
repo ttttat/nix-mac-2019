@@ -20,7 +20,7 @@
           environment.systemPackages = [
             pkgs.drawio
             pkgs.uv
-            pkgs.vscode
+            # pkgs.vscode
             pkgs.mas
             pkgs.gh
             (pkgs.python3.withPackages (ps: [ ps.pip ]))
