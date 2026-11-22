@@ -22,6 +22,7 @@
             pkgs.uv
             pkgs.vscode
             pkgs.mas
+            pkgs.gh
             (pkgs.python3.withPackages (ps: [ ps.pip ]))
           ];
 

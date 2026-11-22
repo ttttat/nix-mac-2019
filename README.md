@@ -11,6 +11,8 @@ environment.systemPackages = [
   pkgs.drawio
   pkgs.uv
   pkgs.vscode
+  pkgs.mas
+  pkgs.gh
   (pkgs.python3.withPackages (ps: [ ps.pip ]))
   pkgs.hello
 ];
@@ -38,6 +40,60 @@ nix eval --raw '.#darwinConfigurations.mac-2019.pkgs.hello.version'
 ```
 
 VS Code の拡張機能は Nix ではなく、以下のプロファイルを使って管理します。
+
+## 更新と Git への保存
+
+### 1. 作業前の確認
+
+```zsh
+cd ~/.config/nix-darwin
+git status
+```
+
+未コミットの変更がある場合は内容を確認し、必要な変更を保存してから進めます。リモートを設定済みで、作業ツリーがクリーンな場合は、更新を始める前に取得します。
+
+```zsh
+git pull --ff-only
+```
+
+上流ブランチが未設定の場合は、この操作は設定後に行います。
+
+### 2. Nix の入力を更新して適用
+
+```zsh
+nix flake update
+sudo darwin-rebuild switch --flake "$HOME/.config/nix-darwin#mac-2019"
+```
+
+`nix flake update` は `flake.lock` の Nixpkgs、nix-darwin、nix-homebrew などを更新します。Nixpkgs は `flake.nix` に指定された 26.05 系の範囲で更新され、別のリリースには自動で切り替わりません。Intel Mac 向けのサポートは 26.05 が最後という警告にも注意してください。
+
+`flake.lock` が root 所有で更新できない場合は、所有者を自分に戻してから `nix flake update` を再実行します。
+
+```zsh
+sudo chown "$(id -un):$(id -gn)" flake.lock
+```
+
+適用が失敗した場合はエラーを確認し、成功するまで次のコミット手順に進まないでください。
+
+### 3. 更新内容を Git に保存
+
+```zsh
+git status
+git diff
+git add flake.lock
+git diff --cached
+git commit -m "Update Nix inputs"
+git push
+```
+
+`flake.nix` や README、VS Code のプロファイルも意図して変更した場合は、必要なファイルを `git add` で追加します。コミット前に差分を確認し、秘密情報を含めないでください。`git push` はリモートと上流ブランチが設定済みの場合に実行します。
+
+### 4. 別管理のアプリを更新
+
+- **App Store アプリ**：App Store の「アップデート」画面から更新します。`masApps` はインストールするアプリの一覧であり、`flake.lock` でバージョンを固定しません。
+- **VS Code 拡張機能**：VS Code の拡張機能画面で更新し、必要に応じてプロファイルを再エクスポートして Git に保存します。
+- **Python の仮想環境**：プロジェクトごとに、そのプロジェクトの方法でパッケージを更新します。
+- **Homebrew のパッケージ**：Nix 管理のパッケージとは別に Homebrew で更新します。この設定では `darwin-rebuild switch` 時の自動アップグレードは有効にしていません。
 
 ## VS Code の設定と拡張機能
 
