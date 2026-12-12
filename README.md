@@ -164,3 +164,38 @@ git push
 拡張機能は復元先でダウンロードされます。同じバージョンや、すべての拡張機能の動作が保証されるわけではありません。OS 固有のパスなども復元先で確認してください。
 
 詳しくは [VS Code のプロファイル公式ドキュメント](https://code.visualstudio.com/docs/configure/profiles)を参照してください。
+
+## iPhone・Android タブレットから MacBook で開発する
+
+自宅の Intel MacBook（macOS 26、`mac-2019`）を接続先にします。モバイル版 ChatGPT から Codex に指示し、Mac 上のプロジェクトで編集・ビルド・テストを行います。Docker Sandboxes、Codex Cloud、SSH サーバー、Codex CLI のペアリングは不要です。AI の利用にはインターネット接続が必要です。
+
+### MacBook の準備
+
+1. [ChatGPT の macOS アプリ](https://help.openai.com/ja-jp/articles/9275200-downloading-the-chatgpt-macos-app)をインストールまたは更新します。Intel Mac は macOS 14 以降が対象です。
+2. Codex が使えるアカウントでログインし、**Settings → Connections → Control this Mac or PC** が表示されることを確認します。機能の提供状況はアカウントやワークスペースによって異なります。
+3. Mac 上で対象のローカルプロジェクトを開きます。初回は検証用フォルダ（例 `~/Development/sandbox`）を使い、Full Access は有効にせず、変更内容を確認できる権限設定にします。必要に応じて開発専用の標準ユーザーを用意します。
+4. 電源アダプタに接続して蓋を開け、ChatGPT を起動したままにします。**Settings → Connections** に **Keep this Mac awake** があれば有効にします。macOS の **システム設定 → バッテリー → オプション** でも、電源接続中に画面が消えても自動スリープしないよう設定できます。画面ロックは維持します。
+
+### 端末ごとのペアリング
+
+両端末で ChatGPT 公式アプリを最新版に更新し、Mac と同じアカウント・ワークスペースを選択します。QR コードは端末ごとに発行し、画像や認証情報を Git に保存しないでください。
+
+1. **iPhone** — Mac の **Control this Mac or PC → Set up**（設定済みなら **Add**）で接続を許可し、本人確認を完了します。表示された QR コードを iPhone のカメラで読み取り、ChatGPT で接続を完了します。**Codex** または **Remote** から自宅の MacBook を選びます。
+2. **Android タブレット** — Mac で **Add** を選び、新しい QR コードをタブレットで読み取ります。ChatGPT で接続を完了し、**Remote** または **Codex** に同じ MacBook が表示されるか確認します。公式案内には Android が含まれますが、タブレットでの利用可否は実機で確認してください。
+
+### 外出前の動作確認
+
+1. iPhone の Wi-Fi を切り、モバイル回線から MacBook と対象プロジェクトを選択します。次の指示を送ります。
+
+   > pwd と uname -s を実行して、作業場所と OS を教えてください。ファイルは変更しないでください。
+
+2. 実行結果が想定したプロジェクトのパスと `Darwin` であることを確認します。
+3. Android タブレットでも同じ接続先を選び、同様に確認します。テストを依頼するときは、実行コマンドと結果を報告し、削除・コミット・プッシュの前に確認を求めるよう指示します。
+
+### 接続できない場合
+
+- Mac が表示されない場合は、スリープ、ネットワーク、ChatGPT の起動状態、各端末のアカウントとワークスペースを確認します。
+- 接続メニューがない場合は、アプリの更新とワークスペースの Remote Control 許可設定を確認します。
+- 再登録や端末の紛失時は、Mac の **Settings → Connections** で該当端末の接続を解除します。
+
+参考資料 — [OpenAI のリモート接続手順](https://learn.chatgpt.com/docs/remote-connections) ・ [Apple のスリープ設定](https://support.apple.com/ja-jp/guide/mac-help/mchle41a6ccd/mac)
