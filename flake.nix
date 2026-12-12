@@ -26,6 +26,13 @@
             (pkgs.python3.withPackages (ps: [ ps.pip ]))
           ];
 
+          system.activationScripts.preActivation.text = ''
+            if [ -d /usr/local/bin ]; then
+              chown -R tat /usr/local/bin
+              chmod u+w /usr/local/bin
+            fi
+          '';
+
           nix-homebrew = {
             enable = true;
             user = "tat";
@@ -38,6 +45,11 @@
             masApps = {
               "LINE" = 539883307;
             };
+            casks = [
+              "google-chrome"
+              "karabiner-elements"
+              "chatgpt"
+            ];
           };
         })
       ];
